@@ -91,7 +91,7 @@ def modified_table_dag():
     def check_table_exist():
         hook = PostgresHook(postgres_conn_id="postgres_default")
         result = hook.get_records(f"SELECT to_regclass('{TABLE_NAME}');")
-        return "create_table" if result[0][0] is None else "insert_row"
+        return "create_table" if result[0][0] is None else "dummy_task"
 
     create_table = SQLExecuteQueryOperator(
         task_id="create_table",
@@ -104,7 +104,12 @@ def modified_table_dag():
         );
         """,
     )
-
+    
+    # Dummy task
+    @task.bash
+    def dummy_task() -> str:
+         return 'echo "Table already exists"'
+    
     insert_row = SQLExecuteQueryOperator(
         task_id="insert_row",
         conn_id="postgres_default",
@@ -126,14 +131,23 @@ def modified_table_dag():
         postgres_conn_id="postgres_default",
     )
 
-    t1 = print_process_start()
-    t2 = get_current_user()
-    t3 = check_table_exist()
-
+    # Dependencies
+    t1= print_process_start()
+    t2= get_current_user()
+    t3= check_table_exist()
+    t4= create_table
+    t5= dummy_task()
+    t6= insert_row
+    t7= query_table
+    
     t1 >> t2 >> t3
-    t3 >> [create_table, insert_row]
-    create_table >> insert_row
-    insert_row >> query_table
+ 
+    t3 >> [t4, t5]
+ 
+    t4 >> t6
+    t5 >> t6
+ 
+    t6 >> t7
 
 
 modified_table_dag()
