@@ -1,11 +1,4 @@
-"""
-combined_dags.py
-Contains 4 groups of DAGs (merged from 4 separate files):
-  1. table_update_dag_2                         (simple start -> end DAG that pushes an XCom)
-  2. modified_table_dag_with_custom_operator    (Postgres table DAG + custom operator)
-  3. dag_id_1 / dag_id_2 / dag_id_3             (3 DAGs generated from a config dict, with branching)
-  4. etl_car_accident_data                      (pandas ETL on the crash CSV)
-"""
+
 from datetime import datetime, timedelta
 import random
 
